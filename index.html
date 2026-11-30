@@ -1,0 +1,1040 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PetBed — Gimnasios &amp; Camas A Medida · Spatial Studio</title>
+  <meta name="description" content="Disena tu gimnasio para gatos o cama ortopedica a medida en 2 o 3 tonalidades. Vista espacial 3D, cotizacion inmediata y reserva con 50% de anticipo.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2316151a'/%3E%3Cpath d='M16 32L18 15L28 24Q32 22 36 24L46 15L48 32C50 42 43 50 32 50C21 50 14 42 16 32Z' fill='none' stroke='%23f5efe6' stroke-width='3.8' stroke-linejoin='round'/%3E%3Cpath d='M21 37C25 43 39 43 43 37' fill='none' stroke='%23e68a56' stroke-width='4.2' stroke-linecap='round'/%3E%3Ccircle cx='49' cy='15' r='3.5' fill='%23e68a56'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="is-loading" data-view="stage">
+
+  <!-- Escena espacial de sala luminosa (compartida en todas las vistas) -->
+  <div class="room" id="room" aria-hidden="true"></div>
+
+  <!-- ======================================================================
+       PANTALLA DE CARGA ESPACIAL MEJORADA (visionOS)
+       ====================================================================== -->
+  <div class="loader" id="loader" role="status" aria-live="polite">
+    <div class="loader-orb loader-orb-1" aria-hidden="true"></div>
+    <div class="loader-orb loader-orb-2" aria-hidden="true"></div>
+    <div class="loader-card glass">
+      <div class="loader-logo-ring">
+        <svg class="loader-mark" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="pbLoaderBg" x1="0" y1="0" x2="72" y2="72" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#27242e"/>
+              <stop offset="100%" stop-color="#141318"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="68" height="68" rx="22" fill="url(#pbLoaderBg)" stroke="rgba(255,255,255,0.68)" stroke-width="1.5"/>
+          <path d="M18 35L20 17L31 26.5C34.2 25.1 37.8 25.1 41 26.5L52 17L54 35C55.8 45.2 48.5 54 36 54C23.5 54 16.2 45.2 18 35Z" stroke="rgba(255,255,255,0.34)" stroke-width="2.6" stroke-linejoin="round"/>
+          <path class="lm-draw" pathLength="100" d="M18 35L20 17L31 26.5C34.2 25.1 37.8 25.1 41 26.5L52 17L54 35C55.8 45.2 48.5 54 36 54C23.5 54 16.2 45.2 18 35Z" stroke="#ffffff" stroke-width="2.8" stroke-linejoin="round"/>
+          <path d="M23 40.5C27.5 46.5 44.5 46.5 49 40.5" stroke="rgba(242,166,121,0.38)" stroke-width="3.2" stroke-linecap="round"/>
+          <path class="lm-bed" pathLength="100" d="M23 40.5C27.5 46.5 44.5 46.5 49 40.5" stroke="#f2a679" stroke-width="3.2" stroke-linecap="round"/>
+          <circle class="lm-star" cx="55" cy="17" r="3" fill="#f2a679"/>
+        </svg>
+        <div class="loader-scan"></div>
+      </div>
+
+      <div class="loader-brand">Pet<span>Bed</span></div>
+      <div class="loader-tag">ESTUDIO DE ARQUITECTURA FELINA &amp; DESCANSO</div>
+      <div class="loader-sub" id="loaderStatus">Inicializando estudio espacial 3D...</div>
+
+      <div class="loader-progress-wrap">
+        <div class="loader-bar"><span id="loaderBar"></span></div>
+        <div class="loader-pct" id="loaderPct">0%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       CABECERA FLOTANTE PERSISTENTE + RAIL LATERAL
+       ====================================================================== -->
+  <header class="topbar">
+    <a href="#stage" class="brand glass" id="brandLogoBtn" title="PetBed · Inicio espacial">
+      <svg class="brand-mark" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="45" height="45" rx="14" fill="rgba(22,21,26,0.90)" stroke="rgba(255,255,255,0.55)" stroke-width="1.3"/>
+        <path d="M12.5 23.5L14 12L21 18.2C23 17.3 25 17.3 27 18.2L34 12L35.5 23.5C36.8 30.2 31.8 36 24 36C16.2 36 11.2 30.2 12.5 23.5Z" stroke="#fff" stroke-width="2.1" stroke-linejoin="round"/>
+        <path d="M16.5 27C19.5 31 28.5 31 31.5 27" stroke="#f2a679" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="36.5" cy="12" r="2.2" fill="#f2a679"/>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-name">Pet<b>Bed</b></span>
+        <span class="brand-sub">Studio A Medida</span>
+      </div>
+    </a>
+
+    <!-- Barra de pestanas central estilo visionOS -->
+    <nav class="tabs glass" id="tabs" aria-label="Categorias y vistas">
+      <div class="tab-pill" id="tabPill" aria-hidden="true"></div>
+      <button type="button" class="tab is-active" data-cat="all">Todos</button>
+      <button type="button" class="tab" data-cat="gimnasios">Gimnasios</button>
+      <button type="button" class="tab" data-cat="camas">Camas &amp; Sofas</button>
+      <button type="button" class="tab" data-cat="ventana">Ventana &amp; Cubos</button>
+      <button type="button" class="tab" data-cat="escaleras">Escaleras</button>
+      <button type="button" class="tab tab-custom" data-cat="custom">✦ A Medida</button>
+    </nav>
+
+    <!-- Acciones rapidas Top-Right -->
+    <div class="top-actions">
+      <button type="button" class="pill-btn glass" id="currencyToggleBtn" title="Cambiar moneda COP / USD">
+        <span id="currencyLabel">COP</span>
+      </button>
+      <button type="button" class="pill-btn glass" id="openQuoteBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        <span>Cotizar</span>
+      </button>
+      <button type="button" class="pill-btn pill-cart glass" id="openCartTopBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span>Carrito (<b id="topCartCount">0</b>)</span>
+      </button>
+      <button type="button" class="pill-btn pill-cta" id="openContactTopBtn">
+        <span class="live-dot"></span>
+        <span>Asesor</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Rail izquierdo flotante de navegacion de vistas (Window Ornament) -->
+  <aside class="rail glass" aria-label="Navegacion espacial PetBed">
+    <button type="button" class="rail-btn is-active" data-nav="stage" id="railStageBtn" data-tip="Escaparate 3D" aria-label="Escaparate 3D">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5"/><path d="M12 12v9"/><path d="M12 12L4 7.5"/></svg>
+      <span class="rail-lbl">Inicio</span>
+    </button>
+    <button type="button" class="rail-btn" data-nav="custom" id="railCustomBtn" data-tip="Estudio A Medida" aria-label="Estudio A Medida">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+      <span class="rail-lbl">Medida</span>
+    </button>
+    <button type="button" class="rail-btn" data-nav="gallery" id="railGalleryBtn" data-tip="Galeria Real" aria-label="Galeria Real">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+      <span class="rail-lbl">Galeria</span>
+    </button>
+    <button type="button" class="rail-btn" data-nav="requests" id="railRequestsBtn" data-tip="Solicitudes &amp; Rastreo" aria-label="Solicitudes y Rastreo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span class="rail-lbl">Solicitar</span>
+    </button>
+    <button type="button" class="rail-btn" data-nav="blog" id="railBlogBtn" data-tip="Blog &amp; Guias PetBed" aria-label="Blog y Guias PetBed">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span class="rail-lbl">Blog</span>
+    </button>
+    <button type="button" class="rail-btn" data-nav="checkout" id="railCartBtn" data-tip="Carrito &amp; Compra 50%" aria-label="Carrito y Compra 50%">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span class="rail-badge" id="cartBadge" hidden>0</span>
+      <span class="rail-lbl">Carrito</span>
+    </button>
+    <button type="button" class="rail-btn" data-nav="contact" id="railContactBtn" data-tip="Contactanos" aria-label="Contactanos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      <span class="rail-lbl">Contacto</span>
+    </button>
+  </aside>
+
+  <!-- ======================================================================
+       VISTA 1: ESCAPARATE ESPACIAL 3D (Inicio)
+       ====================================================================== -->
+  <div class="spatial-view is-active" id="viewStage">
+    <div class="ghost" id="ghost" aria-hidden="true">
+      <span>P</span><span>E</span><span>T</span><span>B</span><span>E</span><span>D</span>
+    </div>
+
+    <main class="stage" id="stage">
+      <div class="arc" id="arc"></div>
+    </main>
+
+    <button type="button" class="arrow arrow-l glass" id="prevBtn" aria-label="Diseno anterior">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <button type="button" class="arrow arrow-r glass" id="nextBtn" aria-label="Siguiente diseno">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+
+    <section class="model" id="modelStage" aria-live="polite">
+      <div class="hero-aura" id="heroAura" aria-hidden="true"></div>
+      <div class="hero-mode-bar glass" id="heroModeBar">
+        <button type="button" class="mode-chip is-active" data-view="photo" id="modePhotoBtn">Foto Real</button>
+        <button type="button" class="mode-chip" data-view="studio" id="modeStudioBtn">Estudio 2–3 Tonos</button>
+        <button type="button" class="mode-fav-btn" id="stageFavBtn" title="Guardar combinacion en Favoritos" aria-label="Guardar en Favoritos">♡</button>
+      </div>
+      <div class="model-viewport">
+        <div class="model-layer" id="mCur"></div>
+        <div class="model-layer" id="mNext"></div>
+        <div class="grid" id="scanGrid"></div>
+        <div class="scan" id="scanLine"></div>
+      </div>
+    </section>
+
+    <section class="buy glass" id="buyCard" aria-label="Resumen de configuracion y compra">
+      <div class="thumb" id="buyThumbWrap">
+        <img id="buyThumb" src="assets/thumbs/pb_239.jpg" alt="Vista previa del producto">
+      </div>
+
+      <div class="buy-info">
+        <div class="ln">
+          <span class="buy-name" id="buyName">Gimnasio Tunel &amp; Hamaca</span>
+        </div>
+        <div class="ln">
+          <span class="buy-price" id="buyPrice">$245.000 · 50%: $122.500</span>
+        </div>
+        <div class="buy-specs" id="buySpecs">120 × 55 × 50 cm · 3 tonos</div>
+      </div>
+
+      <div class="buy-group">
+        <span class="buy-lbl">Tamano / Escala</span>
+        <div class="chips" id="sizeChips"></div>
+      </div>
+
+      <div class="buy-group buy-colors">
+        <div class="ln">
+          <span class="buy-lbl" id="colorLabel">Tonos · Fucsia / Menta / Vino</span>
+        </div>
+        <div class="dots" id="colorDots"></div>
+      </div>
+
+      <div class="buy-actions">
+        <button type="button" class="buy-btn-sec" id="openCustomFromBuy">
+          <span>A Medida</span>
+        </button>
+        <button type="button" class="buy-btn-add" id="addToCartFromBuy" title="Agregar al carrito">
+          <span>+ Carrito</span>
+        </button>
+        <button type="button" class="buy-btn-pri" id="orderNowBtn" title="Ir directo a pagar 50%">
+          <span>⚡ Comprar 50%</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ======================================================================
+       VISTA 2: ESTUDIO INDEPENDIENTE A MEDIDA (Sin modal)
+       ====================================================================== -->
+  <section class="page-view" id="viewCustom" aria-label="Estudio de personalizacion a medida" hidden>
+    <div class="pv-shell">
+      <div class="pv-topbar anim-in">
+        <div>
+          <span class="badge-pill">✦ Estudio PetBed A Medida</span>
+          <h1>Disena tu Gimnasio o Cama</h1>
+        </div>
+        <div class="pv-top-right">
+          <button type="button" class="btn-glass fav-pill-btn" id="custSaveFavBtn">♡ Guardar Favorito</button>
+          <button type="button" class="btn-glass back-stage-btn" data-nav="stage">← Volver al Escaparate 3D</button>
+        </div>
+      </div>
+
+      <!-- Barra movil pegajosa para ver resumen en vivo mientras se ajusta abajo -->
+      <div class="cust-mobile-sticky glass-pane" id="custMobileSticky">
+        <div class="cms-meta">
+          <strong id="cmsTitle">Gimnasio Tunel &amp; Hamaca</strong>
+          <small id="cmsSpecs">120×55 cm · 50%: $122.500</small>
+        </div>
+        <button type="button" class="btn-solid cms-cta" id="cmsBuyBtn">⚡ Pedir 50%</button>
+      </div>
+
+      <div class="custom-layout">
+        <!-- Columna izquierda espacial con visual del producto animado + telemetria -->
+        <div class="custom-stage-col anim-in">
+          <div class="visual-stage-card glass-pane">
+            <div class="vs-toolbar">
+              <div class="preview-tabs">
+                <button type="button" class="pv-tab is-active" id="pvSimBtn">Render 3D (2–3 Tonos)</button>
+                <button type="button" class="pv-tab" id="pvRealBtn">Foto Real Taller</button>
+              </div>
+              <button type="button" class="cat-scale-pill" id="catScaleToggle" title="Comparar tamano real con un gato adulto">
+                <span>🐱 Escala Gato</span>
+              </button>
+            </div>
+
+            <div class="preview-stage is-animated" id="customPreviewStage"></div>
+
+            <!-- Tarjetas visuales de datos del producto -->
+            <div class="telemetry-grid" id="customTelemetry">
+              <div class="tel-box">
+                <span>Dimensiones</span>
+                <strong id="telDims">120 × 55 × 50 cm</strong>
+              </div>
+              <div class="tel-box">
+                <span>Acabado</span>
+                <strong id="telTextile">Waffle Termico</strong>
+              </div>
+              <div class="tel-box">
+                <span>Tiempo Entrega</span>
+                <strong>5–8 dias habiles</strong>
+              </div>
+            </div>
+
+            <div class="tone-summary" id="customToneSummary"></div>
+          </div>
+
+          <div class="price-breakdown glass-pane">
+            <div class="pb-split-meter">
+              <div class="psm-bar"><span style="width:50%"></span></div>
+              <div class="psm-labels">
+                <span><strong>Hoy (50%):</strong> <b id="custDepositVal">$122.500 COP</b></span>
+                <span><strong>Entrega (50%):</strong> <b id="custBalanceVal">$122.500 COP</b></span>
+              </div>
+            </div>
+            <div class="pb-row">
+              <span>Valor total a medida</span>
+              <strong class="pb-total-big" id="custTotalVal">$245.000 COP</strong>
+            </div>
+            <div class="pb-actions">
+              <button type="button" class="btn-solid" id="custBuyNowBtn">⚡ Compra Express (50% Anticipo) →</button>
+              <button type="button" class="btn-glass" id="custAddOnlyBtn">+ Agregar al Carrito</button>
+              <button type="button" class="btn-glass" id="custQuoteBtn">Cotizacion PDF</button>
+            </div>
+          </div>
+
+          <!-- Disenos guardados en Favoritos -->
+          <div class="ctrl-block glass-pane" id="custFavShelfWrap" hidden>
+            <div class="ctrl-head">
+              <h3>♥ Tus Disenos Guardados</h3>
+              <span class="ctrl-hint" id="custFavCountLabel">0 guardados</span>
+            </div>
+            <div class="fav-shelf-grid" id="custFavShelf"></div>
+          </div>
+        </div>
+
+        <!-- Columna derecha de controles -->
+        <div class="custom-controls-col anim-in">
+          <!-- Recomendador inteligente segun mascota -->
+          <div class="ctrl-block glass-pane">
+            <div class="ctrl-head">
+              <h3>✦ Asistente Recomendador por Mascota</h3>
+              <span class="ctrl-hint">Ajusta altura y resistencia en 1 clic</span>
+            </div>
+            <div class="pet-profiles-grid" id="petProfilesGrid"></div>
+            <div class="pet-rec-tip" id="petRecTip" hidden></div>
+          </div>
+
+          <div class="ctrl-block glass-pane">
+            <div class="ctrl-head">
+              <h3>1. Arquitectura Base</h3>
+              <span class="ctrl-hint">Selecciona un diseno para personalizar</span>
+            </div>
+            <div class="model-pills" id="custModelPills"></div>
+          </div>
+
+          <div class="ctrl-block glass-pane">
+            <div class="ctrl-head">
+              <h3>2. Combinacion de Tonalidades</h3>
+              <div class="tone-count-switch" id="toneCountSwitch">
+                <button type="button" data-count="1">1 Tono</button>
+                <button type="button" data-count="2">2 Tonos</button>
+                <button type="button" data-count="3" class="is-active">3 Tonos</button>
+              </div>
+            </div>
+
+            <div class="zone-tabs" id="zoneTabs">
+              <button type="button" class="zone-tab is-active" data-zone="0">
+                <span class="zone-swatch" id="zoneSw0"></span>
+                <div>
+                  <strong>Tono 1</strong>
+                  <small>Base &amp; Cueva</small>
+                </div>
+              </button>
+              <button type="button" class="zone-tab" data-zone="1">
+                <span class="zone-swatch" id="zoneSw1"></span>
+                <div>
+                  <strong>Tono 2</strong>
+                  <small>Plataformas / Colchon</small>
+                </div>
+              </button>
+              <button type="button" class="zone-tab" data-zone="2" id="zoneTab2">
+                <span class="zone-swatch" id="zoneSw2"></span>
+                <div>
+                  <strong>Tono 3</strong>
+                  <small>Tunel / Cojines / Borde</small>
+                </div>
+              </button>
+            </div>
+
+            <div class="palette-grid" id="custPaletteGrid"></div>
+
+            <div class="ctrl-sub">
+              <span class="sub-lbl">Combinaciones reales del taller:</span>
+              <div class="preset-chips" id="custPresetChips"></div>
+            </div>
+          </div>
+
+          <div class="ctrl-block glass-pane">
+            <div class="ctrl-head">
+              <h3>3. Medidas Exactas (cm)</h3>
+              <button type="button" class="link-reset" id="resetDimsBtn">Restablecer estandar</button>
+            </div>
+            <div class="sliders-grid" id="custSlidersGrid"></div>
+          </div>
+
+          <div class="ctrl-block glass-pane">
+            <div class="ctrl-head">
+              <h3>4. Tela, Placa &amp; Extras</h3>
+            </div>
+            <div class="textile-row" id="custTextiles"></div>
+
+            <div class="glass-field-inline" id="petNameRow">
+              <label for="petNameInput">Placa acrilica con nombre:</label>
+              <input type="text" class="glass-input" id="petNameInput" maxlength="14" placeholder="Ej: KODA, LUNA, MICHI...">
+            </div>
+
+            <div class="extras-list" id="custExtras"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       VISTA 3: GALERIA REAL DE TRABAJOS (Independiente)
+       ====================================================================== -->
+  <section class="page-view" id="viewGallery" aria-label="Galeria real del taller PetBed" hidden>
+    <div class="pv-shell">
+      <div class="pv-topbar anim-in">
+        <div>
+          <span class="badge-pill">Fotos Reales del Taller</span>
+          <h1>Proyectos Entregados &amp; Tonalidades</h1>
+        </div>
+        <div class="pv-top-right">
+          <input type="search" class="glass-input gal-search" id="galSearchInput" placeholder="Buscar por color, modelo o tono (ej: fucsia, crema)...">
+          <button type="button" class="btn-glass back-stage-btn" data-nav="stage">← Volver al Escaparate 3D</button>
+        </div>
+      </div>
+
+      <div class="gal-filters anim-in" id="galFilters">
+        <button type="button" class="gf-btn is-active" data-filter="all">Todas (32)</button>
+        <button type="button" class="gf-btn" data-filter="gimnasios">Gimnasios &amp; Torres</button>
+        <button type="button" class="gf-btn" data-filter="camas">Camas &amp; Sofas</button>
+        <button type="button" class="gf-btn" data-filter="ventana">Ventana &amp; Cubos</button>
+        <button type="button" class="gf-btn" data-filter="escaleras">Escaleras</button>
+        <button type="button" class="gf-btn" data-filter="tricolor">✦ Tricolor (3 Tonos)</button>
+        <button type="button" class="gf-btn" data-filter="favs">♥ Favoritos (<b id="galFavCount">0</b>)</button>
+      </div>
+
+      <div class="gal-grid anim-in" id="galGrid"></div>
+    </div>
+  </section>
+
+  <!-- Lightbox solo para ampliar foto real en galeria -->
+  <div class="lightbox" id="lightbox" hidden>
+    <div class="lb-card glass-modal">
+      <button type="button" class="close-btn lb-close" id="lbClose" aria-label="Cerrar">✕</button>
+      <img id="lbImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Vista ampliada">
+      <div class="lb-foot">
+        <div>
+          <strong id="lbTitle"></strong>
+          <div class="lb-tones" id="lbTones"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-glass" id="lbLoadBtn">Personalizar diseno</button>
+          <button type="button" class="btn-solid" id="lbExpressBtn">⚡ Comprar Igual (50%)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       VISTA 4: CARRITO VISUAL, COTIZADOR Y COMPRA INDEPENDIENTE (50% ANTICIPO)
+       ====================================================================== -->
+  <section class="page-view" id="viewCheckout" aria-label="Carrito de compras, cotizacion y pago 50%" hidden>
+    <div class="pv-shell">
+      <div class="pv-topbar anim-in">
+        <div>
+          <span class="badge-pill">Compra Segura · 50% Anticipo</span>
+          <h1>Tu Carrito, Cotizacion &amp; Pedido</h1>
+        </div>
+        <div class="pv-top-right">
+          <div class="cart-nav glass-pane">
+            <button type="button" class="cn-tab is-active" data-ctab="items"><span>1</span><span>Carrito (<b id="cnCount">0</b>)</span></button>
+            <button type="button" class="cn-tab" data-ctab="quote"><span>2</span><span>Cotizacion</span></button>
+            <button type="button" class="cn-tab" data-ctab="checkout"><span>3</span><span>Pagar 50%</span></button>
+          </div>
+          <button type="button" class="btn-glass back-stage-btn" data-nav="stage">← Seguir viendo</button>
+        </div>
+      </div>
+
+      <div class="checkout-independent anim-in" id="checkoutMainWrap">
+        <!-- COLUMNA IZQUIERDA PERMANENTE: Visual animado del producto seleccionado + Datos -->
+        <aside class="ck-visual-col" id="ckVisualCol">
+          <div class="visual-stage-card glass-pane">
+            <div class="vs-toolbar">
+              <span class="vs-badge" id="ckVisualTag">Producto en tu pedido</span>
+              <div class="preview-tabs mini-ptabs">
+                <button type="button" class="pv-tab is-active" id="ckPvSimBtn">Render 3D</button>
+                <button type="button" class="pv-tab" id="ckPvRealBtn">Foto Real</button>
+              </div>
+            </div>
+
+            <div class="preview-stage is-animated ck-preview-box" id="ckVisualStage">
+              <!-- Rellenado con render SVG en vivo o foto + animacion scan -->
+            </div>
+
+            <div class="ck-item-focus">
+              <strong id="ckFocusName">Gimnasio Tunel &amp; Hamaca</strong>
+              <div class="tone-summary" id="ckFocusTones"></div>
+            </div>
+
+            <div class="telemetry-grid" id="ckFocusTelemetry"></div>
+
+            <!-- Barra visual de division 50% / 50% -->
+            <div class="split-card">
+              <div class="sc-head">
+                <span>Esquema de Pago PetBed</span>
+                <strong>50% + 50%</strong>
+              </div>
+              <div class="psm-bar"><span style="width:50%"></span></div>
+              <div class="sc-grid">
+                <div>
+                  <small>Pagas hoy (Anticipo)</small>
+                  <strong id="ckVisDep">$0</strong>
+                </div>
+                <div>
+                  <small>Pagas al recibir (50%)</small>
+                  <strong id="ckVisBal">$0</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="ck-timeline">
+              <div><strong>1. Hoy:</strong> Pagas el 50% y reservamos telas</div>
+              <div><strong>2. Dias 2–7:</strong> Recibes fotos y video de avance</div>
+              <div><strong>3. Entrega:</strong> Cancelas el 50% restante al recibir</div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- COLUMNA DERECHA: Carrito / Cotizador / Formulario Pago 50% -->
+        <div class="ck-flow-col">
+          <!-- PASO 1: CARRITO VISUAL -->
+          <div class="cart-panel" id="panelItems">
+            <div class="cart-list" id="cartList"></div>
+
+            <div class="cart-promo-wrap glass-pane" id="cartPromoBox">
+              <div class="cart-promo-row">
+                <input type="text" class="glass-input" id="promoInput" placeholder="Codigo promocional (ej: PETBED10 para 10% dto)">
+                <button type="button" class="btn-glass" id="applyPromoBtn">Aplicar</button>
+              </div>
+              <div class="promo-quick-chips">
+                <span>Cupones activos:</span>
+                <button type="button" class="pq-chip" data-code="PETBED10">PETBED10 (-10%)</button>
+                <button type="button" class="pq-chip" data-code="PRIMERCOMPRA">PRIMERCOMPRA (-10%)</button>
+                <small id="comboHintBadge">Tip: 2+ unidades aplican prioridad de despacho</small>
+              </div>
+            </div>
+
+            <div class="cart-summary glass-pane" id="cartSummaryBox">
+              <div class="cs-totals">
+                <div class="cs-zone-row">
+                  <span>Ciudad de envio:</span>
+                  <select class="glass-select cs-zone-select" id="cartZoneSelect"></select>
+                </div>
+                <div><span>Subtotal productos</span><strong id="csSubtotal">$0</strong></div>
+                <div id="csDiscountRow" hidden><span>Descuento promocional</span><strong style="color:#15803d;" id="csDiscount">-$0</strong></div>
+                <div><span>Envio estimado (<small id="csShipDays">1-2 dias</small>)</span><strong id="csShipping">$0</strong></div>
+                <div><span>Total del pedido</span><strong id="csTotal">$0</strong></div>
+                <div class="cs-dep"><span>Anticipo para iniciar fabricacion (50%)</span><strong id="csDeposit">$0</strong></div>
+                <div class="cs-bal"><span>Saldo contra entrega (50%)</span><span id="csBalance">$0</span></div>
+              </div>
+              <div class="cs-btns">
+                <button type="button" class="btn-glass" data-nav="custom">+ Disenar otro</button>
+                <button type="button" class="btn-glass" id="goQuoteTabBtn">Cotizacion PDF</button>
+                <button type="button" class="btn-solid" id="goCheckoutTabBtn">Finalizar Compra (50%) →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- PASO 2: COTIZADOR OFICIAL -->
+          <div class="cart-panel" id="panelQuote" hidden>
+            <div class="quote-sheet" id="quoteSheet"></div>
+          </div>
+
+          <!-- PASO 3: FINALIZAR COMPRA (50%) -->
+          <div class="cart-panel" id="panelCheckout" hidden>
+            <div id="checkoutFormWrap">
+              <form class="ck-form" id="checkoutForm">
+                <div class="ck-section glass-pane">
+                  <div class="ck-sec-title">
+                    <span class="step-num">A</span>
+                    <div>
+                      <h3>Datos de Envio &amp; Contacto</h3>
+                      <p>Coordinacion de entrega y fotos de avance por WhatsApp</p>
+                    </div>
+                  </div>
+                  <div class="form-row-2">
+                    <label class="field">
+                      <span>Nombre completo *</span>
+                      <input type="text" class="glass-input" id="ckName" required placeholder="Ej: Laura Martinez">
+                    </label>
+                    <label class="field">
+                      <span>WhatsApp / Celular *</span>
+                      <input type="tel" class="glass-input" id="ckPhone" required placeholder="Ej: 310 555 0199">
+                    </label>
+                  </div>
+                  <div class="form-row-2">
+                    <label class="field">
+                      <span>Ciudad / Municipio *</span>
+                      <input type="text" class="glass-input" id="ckCity" required placeholder="Ej: Bogota, Medellin, Cali...">
+                      <div class="quick-cities" id="quickCities">
+                        <button type="button" data-city="Bogota">Bogota</button>
+                        <button type="button" data-city="Medellin">Medellin</button>
+                        <button type="button" data-city="Cali">Cali</button>
+                        <button type="button" data-city="Barranquilla">Barranquilla</button>
+                      </div>
+                    </label>
+                    <label class="field">
+                      <span>Nombre de tu mascota</span>
+                      <input type="text" class="glass-input" id="ckPet" placeholder="Opcional (ej: Koda / Luna)">
+                    </label>
+                  </div>
+                  <label class="field">
+                    <span>Direccion de entrega e indicaciones *</span>
+                    <input type="text" class="glass-input" id="ckAddress" required placeholder="Barrio, torre/apto o indicaciones de porteria">
+                  </label>
+                </div>
+
+                <div class="ck-section glass-pane">
+                  <div class="ck-sec-title">
+                    <span class="step-num">B</span>
+                    <div>
+                      <h3>Pago del Anticipo 50% (<span id="ckPayAmount">$0</span>)</h3>
+                      <p>El saldo restante lo pagas al finalizar o contra entrega</p>
+                    </div>
+                  </div>
+
+                  <div class="pay-methods" id="payMethods">
+                    <label class="pm-opt is-active">
+                      <input type="radio" name="payMethod" value="pasarela" checked>
+                      <span class="pm-check"></span>
+                      <div class="pm-copy">
+                        <strong>Pasarela de Pagos Online</strong>
+                        <small>Tarjeta Credito/Debito, PSE, Wompi o Mercado Pago</small>
+                      </div>
+                      <span class="pm-pill">Inmediato</span>
+                    </label>
+                    <label class="pm-opt">
+                      <input type="radio" name="payMethod" value="transferencia">
+                      <span class="pm-check"></span>
+                      <div class="pm-copy">
+                        <strong>Transferencia Bancaria / Billeteras</strong>
+                        <small>Bancolombia, Nequi, Daviplata o Llave Bre-B</small>
+                      </div>
+                      <span class="pm-pill">Sin comision</span>
+                    </label>
+                    <label class="pm-opt">
+                      <input type="radio" name="payMethod" value="otros">
+                      <span class="pm-check"></span>
+                      <div class="pm-copy">
+                        <strong>Otros Medios / Acordar con Vendedor</strong>
+                        <small>Efecty, Datafono movil o pago del 50% en taller</small>
+                      </div>
+                      <span class="pm-pill">Asistido</span>
+                    </label>
+                  </div>
+
+                  <div class="pay-detail" id="payPanelPasarela">
+                    <div class="gw-badges">
+                      <span class="gw-chip is-sel" data-gw="card">💳 Tarjeta</span>
+                      <span class="gw-chip" data-gw="pse">🏦 PSE</span>
+                      <span class="gw-chip" data-gw="wompi">⚡ Wompi / Mercado Pago</span>
+                    </div>
+
+                    <div class="gw-card-preview" id="gwCardPreview">
+                      <div class="gcp-top">
+                        <span>PetBed Secure Pay</span>
+                        <span>VISA / MC</span>
+                      </div>
+                      <div class="gcp-num" id="gcpNumDisplay">4532 8910 3340 8842</div>
+                      <div class="gcp-bot">
+                        <span id="gcpHolderDisplay">TITULAR DE TARJETA</span>
+                        <span id="gcpExpDisplay">09/29</span>
+                      </div>
+                    </div>
+
+                    <div class="form-row-2">
+                      <label class="field">
+                        <span>Numero de tarjeta (demo)</span>
+                        <input type="text" class="glass-input" id="gwCard" value="4532 8910 3340 8842" maxlength="19">
+                      </label>
+                      <label class="field">
+                        <span>Titular</span>
+                        <input type="text" class="glass-input" id="gwHolder" placeholder="Nombre en la tarjeta">
+                      </label>
+                    </div>
+                    <div class="form-row-2">
+                      <label class="field">
+                        <span>Vencimiento · CVV</span>
+                        <input type="text" class="glass-input" id="gwExp" value="09/29 · 742" maxlength="12">
+                      </label>
+                      <label class="field">
+                        <span>Banco / Franquicia</span>
+                        <select class="glass-select" id="gwType">
+                          <option value="Tarjeta 1 Cuota">1 Cuota — Sin interes</option>
+                          <option value="PSE Bancolombia">PSE — Bancolombia</option>
+                          <option value="PSE Nequi / Daviplata">PSE — Nequi / Daviplata</option>
+                          <option value="Wompi / Mercado Pago">Checkout Wompi / Mercado Pago</option>
+                        </select>
+                      </label>
+                    </div>
+                    <p class="mock-note">Simulacion segura de pasarela: no se realiza ningun cobro real en este mockup.</p>
+                  </div>
+
+                  <div class="pay-detail" id="payPanelTransfer" hidden>
+                    <div class="bank-cards" id="bankCardsList"></div>
+                    <div class="form-row-2" style="margin-top:8px;">
+                      <label class="field">
+                        <span>Numero de referencia / comprobante</span>
+                        <input type="text" class="glass-input" id="trRef" placeholder="Ej: NQ-948201 o Bancolombia">
+                      </label>
+                      <label class="field">
+                        <span>Adjuntar comprobante (opcional)</span>
+                        <input type="file" class="glass-input glass-file" id="trFile" accept="image/*,.pdf">
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="pay-detail" id="payPanelOtros" hidden>
+                    <label class="field">
+                      <span>Selecciona como deseas coordinar el 50%</span>
+                      <select class="glass-select" id="otherOption">
+                        <option value="Efecty / Corresponsal">Corresponsal Bancario / Efecty</option>
+                        <option value="Taller / Punto Fisico">Pago presencial en taller PetBed</option>
+                        <option value="Link de pago WhatsApp">Solicitar link personalizado al asesor</option>
+                      </select>
+                    </label>
+                    <p class="mock-note">Generaremos tu codigo de reserva y abriremos un chat directo con el vendedor para finalizar tu anticipo.</p>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn-solid btn-full btn-pay-cta" id="confirmOrderBtn">
+                  Confirmar Pedido y Pagar 50% (<span id="btnPayVal">$0</span>)
+                </button>
+              </form>
+            </div>
+
+            <!-- Confirmacion Exitosa -->
+            <div class="order-success glass-pane" id="orderSuccess" hidden></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra movil pegajosa para avanzar al pago del 50% con 1 toque -->
+      <div class="ck-mobile-sticky glass-pane" id="ckMobileSticky">
+        <div>
+          <small>Anticipo 50% hoy</small>
+          <strong id="ckMobDep">$0</strong>
+        </div>
+        <button type="button" class="btn-solid" id="ckMobPayBtn">Pagar 50% →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       VISTA 4B: SOLICITUDES A MEDIDA, RASTREO DE PEDIDOS & GARANTIAS
+       ====================================================================== -->
+  <section class="page-view" id="viewRequests" aria-label="Solicitudes especiales y rastreo de pedidos" hidden>
+    <div class="pv-shell">
+      <div class="pv-topbar anim-in">
+        <div>
+          <span class="badge-pill">Taller A Medida · Radicacion &amp; Seguimiento</span>
+          <h1>Solicitudes Especiales &amp; Rastreo</h1>
+        </div>
+        <div class="pv-top-right">
+          <div class="cart-nav glass-pane">
+            <button type="button" class="rn-tab is-active" data-rtab="new">Nueva Solicitud</button>
+            <button type="button" class="rn-tab" data-rtab="track">Rastrear Pedido</button>
+            <button type="button" class="rn-tab" data-rtab="faq">Garantias &amp; FAQ</button>
+          </div>
+          <button type="button" class="btn-glass back-stage-btn" data-nav="stage">← Escaparate 3D</button>
+        </div>
+      </div>
+
+      <!-- PANEL 1: NUEVA SOLICITUD A MEDIDA -->
+      <div class="requests-layout anim-in" id="reqPanelNew">
+        <form class="req-form glass-pane" id="requestProjectForm">
+          <div class="ctrl-head">
+            <h3>1. Envia tu Proyecto, Medida Especial o Repuesto</h3>
+            <span class="ctrl-hint">Genera ticket #PB-SOL inmediato</span>
+          </div>
+
+          <div class="req-type-pills" id="reqTypePills">
+            <button type="button" class="req-tbtn is-active" data-rtype="Proyecto Esquinero / Piso-Techo">📐 Esquinero / Piso-Techo</button>
+            <button type="button" class="req-tbtn" data-rtype="Repuesto Cabuya / Tapizado">🧶 Repuesto Cabuya / Funda</button>
+            <button type="button" class="req-tbtn" data-rtype="Pedido Veterinaria / Mayorista">🏥 Veterinaria / Mayorista</button>
+            <button type="button" class="req-tbtn" data-rtype="Visita / Toma de Medidas">📷 Toma de Medidas</button>
+          </div>
+
+          <div class="form-row-2">
+            <label class="field">
+              <span>Tu nombre completo *</span>
+              <input type="text" class="glass-input" id="rqName" required placeholder="Ej: Natalia Gomez">
+            </label>
+            <label class="field">
+              <span>WhatsApp / Celular *</span>
+              <input type="tel" class="glass-input" id="rqPhone" required placeholder="Ej: 315 440 2210">
+            </label>
+          </div>
+
+          <div class="form-row-2">
+            <label class="field">
+              <span>Ciudad / Direccion aproximada *</span>
+              <input type="text" class="glass-input" id="rqCity" required placeholder="Ej: Bogota · Chapinero">
+            </label>
+            <label class="field">
+              <span>Medidas o espacio disponible (cm)</span>
+              <input type="text" class="glass-input" id="rqDims" placeholder="Ej: Alto 210 × Ancho 90 × Fondo 60 cm">
+            </label>
+          </div>
+
+          <div class="form-row-2">
+            <label class="field">
+              <span>Mascotas / Raza / Peso</span>
+              <input type="text" class="glass-input" id="rqPets" placeholder="Ej: 2 gatos criollos (5 kg y 4 kg)">
+            </label>
+            <label class="field">
+              <span>Presupuesto estimado (opcional)</span>
+              <select class="glass-select" id="rqBudget">
+                <option value="Flexible segun plano">Flexible segun plano</option>
+                <option value="Entre $150.000 y $300.000">Entre $150.000 y $300.000 COP</option>
+                <option value="Entre $300.000 y $550.000">Entre $300.000 y $550.000 COP</option>
+                <option value="Proyecto Premium (+$550.000)">Proyecto Premium (+$550.000 COP)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="field">
+            <span>Tonalidades preferidas (elige hasta 3 tonos de tu sala)</span>
+            <div class="req-tones-picker" id="reqTonesPicker"></div>
+          </div>
+
+          <div class="form-row-2">
+            <label class="field">
+              <span>Foto de tu espacio o referencia (opcional)</span>
+              <input type="file" class="glass-input glass-file" id="rqPhotoInput" accept="image/*">
+            </label>
+            <div class="rq-photo-preview glass-pane" id="rqPhotoPreview">
+              <span>Vista previa de foto adjunta</span>
+            </div>
+          </div>
+
+          <label class="field">
+            <span>Detalles adicionales del proyecto *</span>
+            <textarea class="glass-input" id="rqDetails" rows="3" required placeholder="Cuentanos si va pegado a una ventana, junto al sofa, si necesitas placa grabada o rampa..."></textarea>
+          </label>
+
+          <button type="submit" class="btn-solid btn-full btn-pay-cta">Radicar Solicitud #PB-SOL &amp; Cotizar →</button>
+        </form>
+
+        <aside class="req-side-col">
+          <div class="glass-pane req-side-card" id="reqLatestResult">
+            <span class="badge-pill">Proceso de Taller</span>
+            <h3>¿Como atendemos tu solicitud?</h3>
+            <div class="ck-timeline">
+              <div><strong>1. Radicacion inmediata:</strong> Recibes tu codigo <code>#PB-SOL</code> al instante.</div>
+              <div><strong>2. Boceto &amp; Tonalidades:</strong> Validamos medidas reales y tonos en stock por WhatsApp.</div>
+              <div><strong>3. Fabricacion 50%:</strong> Arrancamos tu mueble con el 50% de anticipo y enviamos avance en video.</div>
+            </div>
+            <div class="req-mini-list" id="reqSavedHistory"></div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- PANEL 2: RASTREADOR DE PEDIDOS & SOLICITUDES -->
+      <div class="req-track-wrap anim-in" id="reqPanelTrack" hidden>
+        <div class="glass-pane track-search-box">
+          <div>
+            <h3>Rastrea tu Pedido <code>#PB-ORD</code> o Solicitud <code>#PB-SOL</code></h3>
+            <p class="ctrl-hint">Consulta el avance de fabricacion en tiempo real o prueba con un codigo del taller</p>
+          </div>
+          <form class="track-search-row" id="trackSearchForm">
+            <input type="text" class="glass-input" id="trackCodeInput" placeholder="Ej: PB-ORD-10482 o PB-SOL-2091">
+            <button type="submit" class="btn-solid">Consultar Estado</button>
+          </form>
+          <div class="track-quick-pills" id="trackQuickPills"></div>
+        </div>
+
+        <div class="glass-pane track-result-card" id="trackResultCard"></div>
+      </div>
+
+      <!-- PANEL 3: GARANTIAS & FAQ -->
+      <div class="req-faq-wrap anim-in" id="reqPanelFaq" hidden>
+        <div class="faq-list" id="faqAccordionList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       VISTA 5: BLOG & GUIAS PETBED (Independiente + Lector Completo)
+       ====================================================================== -->
+  <section class="page-view" id="viewBlog" aria-label="Blog y guias PetBed" hidden>
+    <div class="pv-shell">
+      <div class="pv-topbar anim-in">
+        <div>
+          <span class="badge-pill">Revista del Taller · Consejos &amp; Materiales</span>
+          <h1>Blog &amp; Guias PetBed</h1>
+        </div>
+        <div class="pv-top-right">
+          <input type="search" class="glass-input gal-search" id="blogSearchInput" placeholder="Buscar articulos (ej: altura, waffle, limpiar)...">
+          <button type="button" class="btn-glass back-stage-btn" data-nav="stage">← Volver al Escaparate 3D</button>
+        </div>
+      </div>
+
+      <div id="blogFeedWrap" class="anim-in">
+        <div class="gal-filters" id="blogCategoryPills">
+          <button type="button" class="gf-btn is-active" data-bcat="all">Todos</button>
+          <button type="button" class="gf-btn" data-bcat="Guias de Compra">Guias de Compra</button>
+          <button type="button" class="gf-btn" data-bcat="Materiales & Tonos">Materiales &amp; Tonos</button>
+          <button type="button" class="gf-btn" data-bcat="Cuidado & Salud">Cuidado &amp; Salud</button>
+          <button type="button" class="gf-btn" data-bcat="Taller Real">Taller Real</button>
+        </div>
+
+        <div class="blog-featured" id="blogFeaturedCard"></div>
+        <div class="blog-grid" id="blogGrid"></div>
+      </div>
+
+      <!-- Lector completo del articulo seleccionado (sin modal) -->
+      <article class="blog-reader glass-pane anim-in" id="blogReaderWrap" hidden></article>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       VISTA 6: CENTRO DE CONTACTANOS & ASESOR EN VIVO
+       ====================================================================== -->
+  <section class="page-view" id="viewContact" aria-label="Contactanos y asesoria PetBed" hidden>
+    <div class="pv-shell">
+      <div class="pv-topbar anim-in">
+        <div>
+          <span class="badge-pill"><span class="live-dot"></span> Taller Activo · Respuesta en minutos</span>
+          <h1>Contactanos &amp; Showroom Taller</h1>
+        </div>
+        <div class="pv-top-right">
+          <button type="button" class="btn-glass" data-nav="requests">📐 Ir a Solicitudes</button>
+          <button type="button" class="btn-glass back-stage-btn" data-nav="stage">← Volver al Escaparate 3D</button>
+        </div>
+      </div>
+
+      <!-- Canales Directos Superiores -->
+      <div class="contact-channels-strip anim-in">
+        <a class="channel-card glass-pane" id="waChannelCard" href="#" target="_blank" rel="noopener">
+          <span class="ch-icon ch-wa">💬</span>
+          <div>
+            <strong>WhatsApp Directo Taller</strong>
+            <small id="brandWa">+57 300 000 0000 · Lun–Sab 8am–7pm</small>
+          </div>
+        </a>
+        <button type="button" class="channel-card glass-pane" id="copyEmailCard">
+          <span class="ch-icon">✉️</span>
+          <div>
+            <strong>Correo &amp; Planos</strong>
+            <small id="brandEmail">hola@petbed.studio · Clic para copiar</small>
+          </div>
+        </button>
+        <button type="button" class="channel-card glass-pane" data-nav="requests">
+          <span class="ch-icon">📐</span>
+          <div>
+            <strong>Solicitar Toma de Medidas</strong>
+            <small>Adjunta foto de tu espacio y genera ticket #PB-SOL</small>
+          </div>
+        </button>
+        <div class="channel-card glass-pane">
+          <span class="ch-icon">🚚</span>
+          <div>
+            <strong>Envios Nacionales Seguros</strong>
+            <small id="brandCity">Bogota, Medellin, Cali y todo el pais</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-layout anim-in">
+        <div class="contact-col">
+          <!-- Mini tarjeta visual del diseno actual listo para enviar -->
+          <div class="contact-design-preview glass-pane">
+            <div class="cdp-vis" id="contactDesignVis"></div>
+            <div class="cdp-info">
+              <span class="badge-pill">Tu Diseno Listo</span>
+              <strong id="cdpName">Gimnasio Tunel &amp; Hamaca</strong>
+              <small id="cdpSpecs">120×55×50 cm · 3 tonos</small>
+              <strong style="color:#933c12;" id="cdpPrice">Total $245.000 · 50%: $122.500</strong>
+            </div>
+          </div>
+
+          <div class="advisor-card glass-pane">
+            <div class="adv-top">
+              <div class="adv-avatar">PB</div>
+              <div>
+                <strong>Camila · Especialista Taller PetBed</strong>
+                <span>Asesoria en medidas, 2–3 tonalidades &amp; envios</span>
+              </div>
+            </div>
+            <p>Envianos las medidas de tu rincon, el peso de tus gatos/perros o combina hasta 3 tonos de tela. Te compartimos catalogo de telas en video por WhatsApp.</p>
+            <div class="adv-actions">
+              <a class="btn-wa btn-full" id="waDirectBtn" href="#" target="_blank" rel="noopener">
+                Abrir WhatsApp con mi Diseno Actual
+              </a>
+              <button type="button" class="btn-glass btn-full" id="copyConfigBtn">
+                Copiar especificaciones para enviar
+              </button>
+            </div>
+            <div class="adv-zones" id="contactCoveragePills"></div>
+          </div>
+
+          <form class="special-form glass-pane" id="specialQuoteForm">
+            <h3>Mensaje rapido al Asesor</h3>
+            <div class="form-row-2">
+              <input type="text" class="glass-input" id="sqName" required placeholder="Tu nombre">
+              <input type="tel" class="glass-input" id="sqPhone" required placeholder="Tu WhatsApp">
+            </div>
+            <textarea class="glass-input" id="sqMsg" rows="2" required placeholder="Ej: Quiero asesoría para un gimnasio esquinero de 2m en crema y capuchino..."></textarea>
+            <button type="submit" class="btn-solid btn-full">Enviar Consulta al Taller</button>
+          </form>
+        </div>
+
+        <div class="chat-col glass-pane">
+          <div class="chat-head">
+            <strong>Chat Rapido PetBed</strong>
+            <span class="chat-status">● En linea</span>
+          </div>
+          <div class="chat-messages" id="chatMessages">
+            <div class="msg msg-bot">
+              ¡Hola! 👋 Soy asesora de <strong>PetBed</strong>. ¿Quieres cotizar tu gimnasio o cama en 2 o 3 tonos, consultar por telas Waffle / Antifluido o revisar envios con el 50% de anticipo?
+            </div>
+          </div>
+          <div class="chat-quick">
+            <button type="button" class="cq-chip" data-q="¿Cuanto tarda la fabricacion a medida?">⏱ Entrega</button>
+            <button type="button" class="cq-chip" data-q="¿Como funciona el pago del 50%?">💳 Pago 50%</button>
+            <button type="button" class="cq-chip" data-q="¿Que tela recomiendan para gatos pesados o varios gatos?">🐾 Telas / +6kg</button>
+            <button type="button" class="cq-chip" data-q="Quiero enviar mi configuracion actual">🎨 Mi diseno</button>
+          </div>
+          <form class="chat-input-row" id="chatForm">
+            <input type="text" class="glass-input" id="chatInput" placeholder="Escribe tu pregunta al vendedor...">
+            <button type="submit" class="btn-solid">Enviar</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Boton Flotante WhatsApp siempre accesible -->
+  <a class="wa-fab" id="waFabBtn" href="#" target="_blank" rel="noopener" aria-label="Cotizar o hablar por WhatsApp con PetBed">
+    <span class="wa-fab-pulse" aria-hidden="true"></span>
+    <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+      <path d="M16.01 3C8.84 3 3 8.83 3 16c0 2.3.6 4.54 1.75 6.52L3 29l6.65-1.74A12.94 12.94 0 0 0 16 29c7.17 0 13-5.83 13-13S23.18 3 16.01 3zm7.58 18.37c-.32.9-1.85 1.72-2.55 1.82-.68.1-1.54.14-2.49-.16-.58-.18-1.32-.43-2.27-.84-3.99-1.72-6.59-5.73-6.79-6-.2-.26-1.62-2.16-1.62-4.12 0-1.96 1.03-2.92 1.4-3.32.37-.4.8-.5 1.07-.5.27 0 .53 0 .77.01.25.01.58-.09.9.69.34.81 1.15 2.8 1.25 3 .1.2.17.44.03.71-.14.27-.21.44-.41.68-.2.24-.42.53-.6.71-.2.2-.41.42-.18.82.24.4 1.05 1.73 2.25 2.8 1.55 1.38 2.85 1.81 3.25 2.01.4.2.64.17.88-.1.24-.27 1.02-1.19 1.29-1.6.27-.4.54-.34.91-.2.37.14 2.36 1.11 2.76 1.31.4.2.67.3.77.47.1.17.1.99-.22 1.89z"/>
+    </svg>
+    <span class="wa-fab-tip">WhatsApp Directo</span>
+  </a>
+
+  <!-- Cursor espacial glass (58px en punteros finos en Escaparate 3D) -->
+  <div class="cur" id="cur" aria-hidden="true">
+    <div class="cur-ring"></div>
+    <div class="cur-dot"></div>
+    <span class="cur-lbl cur-try">PROBAR</span>
+    <span class="cur-lbl cur-drag">ARRASTRA</span>
+  </div>
+
+  <!-- Toast de notificaciones -->
+  <div class="toast glass" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/catalog.js"></script>
+  <script src="js/simulator.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
